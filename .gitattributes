@@ -1,2 +1,13 @@
-# Auto detect text files and perform LF normalization
+# Detecta los ficheros de texto y normaliza los finales de línea
 * text=auto
+
+# Ficheros de datos comprimidos: binarios, sin tocar finales de línea ni diffs
+*.gz binary
+*.svg text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+*.js text eol=lf
+*.json text eol=lf
+*.geojson text eol=lf
+*.py text eol=lf
+*.bat text eol=crlf

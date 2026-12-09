@@ -1,0 +1,10 @@
+﻿# Cachés de descarga de los scripts (se regeneran solas)
+scripts/.cache_wfs/
+scripts/.cache_zips/
+scripts/__pycache__/
+scripts/municipios_es.topo.json
+
+# Edificios en GeoJSON: ficheros intermedios de build_edificios*.py; la web
+# usa el formato compacto edificios/*.json.gz (scripts/compactar_edificios.py).
+edificios/*.geojson
+edificios/*.tmp

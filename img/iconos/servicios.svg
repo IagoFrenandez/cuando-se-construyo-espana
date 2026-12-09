@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <!-- Icono PROVISIONAL (servicios). Sustitúyelo por el tuyo con el mismo nombre de fichero. -->
+  <circle cx="12" cy="12" r="10.5" fill="#f08c00" stroke="#ffffff" stroke-width="2"/>
+  <text x="12" y="16.2" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff">S</text>
+</svg>

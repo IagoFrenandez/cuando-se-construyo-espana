@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>¿Cuándo se construyó España?</title>
+<meta name="description" content="Mapa de los 13 millones de edificios del Catastro coloreados por año de construcción, con estadísticas por municipio, provincia y comunidad." />
+<meta property="og:title" content="¿Cuándo se construyó España?" />
+<meta property="og:description" content="Los 13 millones de edificios del Catastro, coloreados por año de construcción." />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<!-- ?v=N: subir el número al cambiar CSS/JS para que el navegador no use una copia vieja -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@400;700&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Special+Elite&display=swap" />
+<link rel="stylesheet" href="./css/styles.css?v=25" />
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-in">
+      <span class="brand"><small data-i18n="brand.label">Expediente nº</small><span><span class="expte-n">13.015.410</span> · <span data-i18n="brand.subject">Edificación</span></span></span>
+      <div class="lang-switch" id="lang-switch" role="group" data-i18n-attr="aria-label:lang.group" aria-label="Idioma"></div>
+      <nav>
+        <a href="#que-se-ve"><span class="tab-n">Doc. 1 · </span><span data-i18n="nav.doc1">Memoria</span></a>
+        <a href="#mapa"><span class="tab-n">Doc. 2 · </span><span data-i18n="nav.doc2">Plano</span></a>
+        <a href="#estadisticas"><span class="tab-n">Doc. 3 · </span><span data-i18n="nav.doc3">Estadística</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. Explicación ------------------------------------------------- -->
+    <section class="intro" id="que-se-ve" data-doc="Doc. 1 / 3">
+      <span class="stamp" aria-hidden="true" data-i18n="stamp">Archivo</span>
+      <span class="tag" data-i18n="tag">Registrado · Datos del Catastro</span>
+      <h1 data-i18n="meta.title">¿Cuándo se construyó España?</h1>
+      <p class="lead" data-i18n-html="lead">
+        Un mapa con <b>los 13 millones de edificios</b> que figuran en el Catastro, coloreados según su año de
+        construcción. Permite ver de un vistazo qué barrios son históricos, cuáles nacieron con el desarrollismo
+        de los años 60 y 70 y dónde se concentró el ladrillo de la burbuja de los 2000.
+      </p>
+
+      <dl class="caratula">
+        <div><dt data-i18n="car.file">Expediente nº (= edificios)</dt><dd class="expte-n">13.015.410</dd></div>
+        <div><dt data-i18n="car.subject">Asunto</dt><dd data-i18n="car.subjectVal">Año de construcción</dd></div>
+        <div><dt data-i18n="car.scope">Ámbito</dt><dd data-i18n="car.scopeVal">Toda España</dd></div>
+        <div><dt data-i18n="car.contents">Contenido</dt><dd data-i18n="car.contentsVal">Memoria, plano y estadística</dd></div>
+        <div class="caratula-wide"><dt data-i18n="car.updated">Última actualización de los datos</dt><dd class="fechas">
+          <span><b>Catastro (DG)</b> <time datetime="2026-08-21">21-08-2026</time></span>
+          <span><b>Bizkaia</b> <time datetime="2026-12-01">01-12-2026</time></span>
+          <span><b>Gipuzkoa</b> <time datetime="2026-12-05">05-12-2026</time></span>
+          <span><b>Álava</b> <time datetime="2026-11-01">01-11-2026</time></span>
+          <span><b>Navarra</b> <time datetime="2026-09-30">30-09-2026</time></span>
+        </dd></div>
+      </dl>
+
+      <div class="explain">
+        <div class="explain-card">
+          <h3 data-i18n="ex1.h">De lejos: cada municipio</h3>
+          <p data-i18n-html="ex1.p">
+            Con el mapa alejado, cada municipio se pinta con el <b>año medio de construcción</b> de todos sus
+            edificios. Haz clic en uno para ver cuántos edificios tiene de cada década.
+          </p>
+        </div>
+        <div class="explain-card">
+          <h3 data-i18n="ex2.h">De cerca: cada edificio</h3>
+          <p data-i18n-html="ex2.p">
+            Al acercarte (zoom de ciudad), aparece la <b>planta real de cada edificio</b> con su propio año.
+            Haz clic en un edificio para ver su año, su uso, su estado, el número de viviendas y la referencia catastral.
+          </p>
+        </div>
+        <div class="explain-card">
+          <h3 data-i18n="ex3.h">A pie de calle: el uso</h3>
+          <p data-i18n-html="ex3.p">
+            Desde el nivel de calle, cada edificio lleva un <b>icono con su uso principal</b>: residencial,
+            comercial, oficinas, industrial, agrario, servicios públicos o anexos (garajes, trasteros…).
+          </p>
+        </div>
+      </div>
+
+      <div class="scale" aria-label="Escala de colores del mapa" data-i18n-attr="aria-label:scale.aria">
+        <span class="scale-title" data-i18n="scale.title">Color = año de construcción</span>
+        <div class="scale-bar" id="scale-bar"></div>
+      </div>
+
+      <details class="notes">
+        <summary data-i18n="notes.summary">Fuentes y limitaciones de los datos</summary>
+        <ul>
+          <li data-i18n-html="notes.1"><b>Fuentes:</b> servicio INSPIRE de Edificios de la Dirección General del Catastro y, para el País Vasco
+            y Navarra (que tienen catastro propio), los de la Diputación Foral de Bizkaia, Gipuzkoako Foru Aldundia, la
+            Diputación Foral de Álava y el Gobierno de Navarra. Límites municipales del IGN.</li>
+          <li data-i18n-html="notes.2"><b>Qué año es:</b> el que figura en el Catastro para el edificio. Normalmente es el de construcción, pero tras
+            una rehabilitación integral puede figurar el año de la reforma.</li>
+          <li data-i18n-html="notes.3"><b>Sin dato:</b> edificios sin año registrado. En Navarra, Bizkaia y Gipuzkoa, el año 1900 se usa como valor
+            de relleno cuando no se conoce, así que también se trata como «sin dato».</li>
+          <li data-i18n-html="notes.4"><b>Año medio:</b> se calcula sólo con los edificios que tienen año, y cuenta igual un chalé que un bloque
+            de 200 viviendas.</li>
+          <li data-i18n-html="notes.5">Ceuta, Melilla y los dos únicos huecos (Gibraltar, que no es España, y Novetlè, dentro de Xàtiva) quedan
+            como en el Catastro.</li>
+        </ul>
+      </details>
+    </section>
+
+    <!-- 2. Mapa --------------------------------------------------------- -->
+    <section class="map-section" id="mapa" data-doc="Doc. 2 / 3">
+      <div class="section-head">
+        <h2><span class="folio" data-i18n="map.folio">Documento 2</span><span data-i18n="map.title">Plano</span></h2>
+        <form class="search" id="search-form" autocomplete="off">
+          <input type="search" id="search-input" placeholder="Buscar dirección… (p. ej. Gran Vía 28, Madrid)" aria-label="Buscar dirección" data-i18n-attr="placeholder:search.placeholder;aria-label:search.aria" />
+          <button type="submit" id="search-btn" data-i18n="search.btn">Buscar</button>
+          <ul class="search-results" id="search-results" hidden></ul>
+        </form>
+      </div>
+
+      <div class="map-frame">
+      <span class="map-tape tl" aria-hidden="true"></span>
+      <span class="map-tape tr" aria-hidden="true"></span>
+      <div class="map-box">
+        <div id="map"></div>
+        <div class="status" id="status">Cargando datos de España…</div>
+        <div class="wheel-hint" id="wheel-hint" hidden data-i18n="wheel">Haz clic en el mapa para hacer zoom con la rueda del ratón</div>
+
+        <div class="legend">
+          <h2 data-i18n="legend.year">Año de construcción</h2>
+          <div id="legend-rows"></div>
+          <div class="legend-note" id="legend-note" data-i18n="legend.note">
+            Vista general: color = año medio de construcción de los edificios del municipio.
+            Al hacer zoom: color = año real de cada edificio.
+          </div>
+          <h2 class="legend-h2-sep" data-i18n="legend.type">Tipo de edificio</h2>
+          <div id="legend-uses"></div>
+          <div class="legend-note" data-i18n="legend.iconsNote">Los iconos aparecen al acercarte a nivel de calle (zoom 17 o más).</div>
+        </div>
+      </div>
+      </div>
+    </section>
+    <!-- 3. Estadísticas ------------------------------------------------ -->
+    <section class="stats" id="estadisticas" data-doc="Doc. 3 / 3">
+      <div class="section-head">
+        <h2><span class="folio" data-i18n="stats.folio">Documento 3</span><span data-i18n="stats.title">Estadística</span></h2>
+        <label class="scope">
+          <span data-i18n="stats.scope">Ámbito</span>
+          <select id="stats-scope"><option value="">Toda España</option></select>
+        </label>
+      </div>
+
+      <div id="stats-body">
+        <div class="kpis" id="stats-kpis"><div class="kpi muted" data-i18n="stats.calculating">Calculando…</div></div>
+
+        <div class="charts">
+          <figure class="card">
+            <figcaption>
+              <h3 id="decades-title">Edificios por década de construcción</h3>
+              <p class="muted" data-i18n="dec.sub">Porcentaje de los edificios con año conocido.</p>
+            </figcaption>
+            <div class="cols-chart" id="decades-chart"></div>
+            <details class="table-view">
+              <summary data-i18n="table.show">Ver datos en tabla</summary>
+              <table id="decades-table"></table>
+            </details>
+          </figure>
+
+          <figure class="card">
+            <figcaption>
+              <h3 data-i18n="ccaa.title">Año medio de construcción por comunidad</h3>
+              <p class="muted" data-i18n="ccaa.sub">Haz clic en una comunidad para ver sus estadísticas.</p>
+            </figcaption>
+            <div id="ccaa-chart"></div>
+          </figure>
+        </div>
+
+        <div id="uses-block" hidden>
+          <div class="charts">
+            <figure class="card">
+              <figcaption>
+                <h3 id="uses-title">Edificios por uso</h3>
+                <p class="muted" data-i18n="uses.sub">Uso principal de cada edificio según el Catastro.</p>
+              </figcaption>
+              <div id="uses-chart"></div>
+              <details class="table-view">
+                <summary data-i18n="table.show">Ver datos en tabla</summary>
+                <table id="uses-table"></table>
+              </details>
+            </figure>
+            <figure class="card">
+              <figcaption>
+                <h3 data-i18n="usesYear.title">Año medio de construcción por uso</h3>
+                <p class="muted" data-i18n="usesYear.sub">Edificios con año conocido.</p>
+              </figcaption>
+              <div id="uses-year-chart"></div>
+            </figure>
+          </div>
+          <figure class="card heat-card">
+            <figcaption>
+              <h3 id="uses-heat-title">Cuándo se construyó cada tipo de edificio</h3>
+              <p class="muted" data-i18n="heat.sub">De cada uso, % de sus edificios construidos en cada década (cada fila suma 100). Cuanto más oscura la casilla, mayor el porcentaje.</p>
+            </figcaption>
+            <div class="heat-wrap" id="uses-heat"></div>
+          </figure>
+        </div>
+
+        <div class="rankings">
+          <div class="card">
+            <h3 data-i18n="rank.old">Municipios más antiguos</h3>
+            <p class="muted" data-i18n="rank.oldSub">Menor año medio</p>
+            <ol class="rank" id="rank-old"></ol>
+          </div>
+          <div class="card">
+            <h3 data-i18n="rank.new">Municipios más nuevos</h3>
+            <p class="muted" data-i18n="rank.newSub">Mayor año medio</p>
+            <ol class="rank" id="rank-new"></ol>
+          </div>
+          <div class="card">
+            <h3 data-i18n="rank.big">Más edificios</h3>
+            <p class="muted" data-i18n="rank.bigSub">Nº de edificios en el Catastro</p>
+            <ol class="rank" id="rank-big"></ol>
+          </div>
+        </div>
+        <p class="muted small" id="rank-note"></p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="foot" id="fuentes">
+    <span class="foot-close" data-i18n="foot.close">Fin del expediente · consta de 3 documentos</span>
+    <h2 class="foot-title" data-i18n="foot.title">Fuentes y licencias</h2>
+    <dl class="creditos">
+      <dt data-i18n="foot.buildings">Edificios</dt>
+      <dd>© Dirección General del Catastro (<a href="https://creativecommons.org/licenses/by/4.0/deed.es">CC BY 4.0</a>) ·
+        ©Bizkaiko Foru Aldundia ·
+        © Gipuzkoako Foru Aldundia (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es">CC BY-SA 4.0</a>) ·
+        © Arabako Foru Aldundia / Diputación Foral de Álava (<a href="https://creativecommons.org/licenses/by/4.0/deed.es">CC BY 4.0</a>) ·
+        Información geográfica propiedad del Gobierno de Navarra (<a href="https://creativecommons.org/licenses/by/4.0/deed.es">CC BY 4.0</a>)</dd>
+      <dt data-i18n="foot.bounds">Límites municipales</dt>
+      <dd>© Instituto Geográfico Nacional, ign.es (<a href="https://creativecommons.org/licenses/by/4.0/deed.es">CC BY 4.0</a>)</dd>
+      <dt data-i18n="foot.streets">Mapa de calles</dt>
+      <dd>Powered by <a href="https://www.esri.com">Esri</a>. Sources: Esri, HERE, Garmin, USGS, Intermap,
+        INCREMENT P, NRCan, Esri Japan, METI, Esri China (Hong Kong), Esri Korea, Esri (Thailand), NGCC,
+        © OpenStreetMap contributors, and the GIS User Community</dd>
+      <dt data-i18n="foot.search">Buscador</dt>
+      <dd data-i18n-html="foot.searchDd"><a href="https://www.openstreetmap.org/copyright">© colaboradores de OpenStreetMap</a>
+        (<a href="https://opendatacommons.org/licenses/odbl/">ODbL</a>), vía Nominatim y Photon ·
+        CartoCiudad © Instituto Geográfico Nacional (<a href="https://creativecommons.org/licenses/by/4.0/deed.es">CC BY 4.0</a>)</dd>
+      <dt data-i18n="foot.changes">Cambios</dt>
+      <dd data-i18n-html="foot.changesDd">Los datos de edificios se han transformado: año medio y recuentos por municipio y década, y conversión de
+        formato. Los datos derivados de Gipuzkoa se comparten con la misma licencia, CC BY-SA 4.0.</dd>
+    </dl>
+  </footer>
+
+
+<script src="./js/i18n.js?v=4"></script>
+<script src="./js/app.js?v=23"></script>
+<script src="./js/stats.js?v=10"></script>
+</body>
+</html>
