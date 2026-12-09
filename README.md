@@ -17,6 +17,8 @@ funciona tal cual en GitHub Pages.
 | `index.html` | La página |
 | `js/app.js` | Mapa (Leaflet), buscador y carga de edificios |
 | `js/stats.js` | Apartado de estadísticas |
+| `js/datos.js` | Apartado de datos (descargas por municipio) |
+| `datos/` | Tablas de estadísticas en CSV y JSON |
 | `js/i18n.js` | Textos en los tres idiomas |
 | `css/styles.css` | Estilos |
 | `img/iconos/` | Iconos de tipo de edificio |
@@ -25,6 +27,59 @@ funciona tal cual en GitHub Pages.
 | `edificios/usos.json` | Edificios por uso y década, por municipio |
 | `edificios/<INE>.json.gz` | Edificios de cada municipio (formato compacto, ver `scripts/compactar_edificios.py`) |
 | `scripts/` | Scripts en Python que generan los datos |
+
+## Datos
+
+Todo se puede descargar desde el apartado «Datos» de la web, o directamente
+desde estas URLs (fijas; base: `https://iagofrenandez.github.io/cuando-se-construyo-espana/`):
+
+| URL | Contenido |
+|---|---|
+| `datos/municipios.csv` · `.json` | Una fila por municipio (8.131) |
+| `datos/provincias.csv` · `.json` | Una fila por provincia (52) |
+| `datos/comunidades.csv` · `.json` | Una fila por comunidad (19) |
+| `espana_overview.geojson` | Polígono de cada municipio con su estadística |
+| `edificios/index.json` | Lista de municipios: nombre, fichero y estadística |
+| `edificios/<INE>.json.gz` | Edificios de un municipio (formato compacto, abajo) |
+
+CSV en UTF-8 (con BOM), separado por comas y con punto decimal. Columnas:
+
+- `ine`, `name`, `province_code`, `province`, `region`
+- `source`, `source_date`: catastro de origen y fecha de sus datos
+- `buildings`, `buildings_known_year`, `avg_year`
+- `pre_1950`, `y1950_1959` … `y2010_plus`: edificios por década
+- `dwellings`: viviendas
+- `residential`, `agriculture`, `industrial`, `office`, `retail`,
+  `public_services`, `ancillary`, `unknown`: edificios por uso, y
+  `<uso>_avg_year` su año medio
+
+```python
+import pandas as pd
+df = pd.read_csv("https://iagofrenandez.github.io/cuando-se-construyo-espana/datos/municipios.csv",
+                 dtype={"ine": str, "province_code": str})
+```
+
+### Formato compacto de los edificios (`edificios/<INE>.json.gz`)
+
+JSON comprimido con gzip:
+
+```
+{"v": 1, "cond": [...], "use": [...], "f": [[ref, year, cond, use, dwellings, polys], ...]}
+```
+
+- `cond` y `use` son índices en las listas `cond` y `use` del propio fichero.
+  Usos: `1_residential`, `2_agriculture`, `3_industrial`, `4_1_office`,
+  `4_2_retail`, `4_3_publicServices`, `5_ancillary`, `desconocido`.
+  Estados: `functional`, `declined`, `ruin`, `demolished` (`-` = sin dato).
+- `year`: 0 si no se conoce.
+- `polys`: lista de polígonos, cada uno lista de anillos, cada anillo una
+  lista plana `[x, y, x, y, ...]` de enteros (grados × 10⁶, WGS84) **en
+  diferencias**: cada número se suma al anterior, y la cuenta sigue a lo
+  largo de todo el fichero. El anillo no repite el primer punto al final.
+
+Lector en Python: `read_compact()` en `scripts/compactar_edificios.py`; en
+JavaScript, `decodeCompact()` en `js/app.js`. Desde la web también se puede
+descargar cada municipio ya convertido a CSV o GeoJSON.
 
 ## Verla en local
 
@@ -49,6 +104,7 @@ python scripts/compactar_edificios.py      # .geojson -> .json.gz
 python scripts/build_overview.py           # vista general por municipio
 python scripts/completar_estadisticas.py   # siempre después de build_overview.py
 python scripts/build_usos.py
+python scripts/build_datos.py              # tablas de datos/ (cambiar en él las fechas)
 ```
 
 Los `.geojson` intermedios y las cachés de descarga no se suben (`.gitignore`).

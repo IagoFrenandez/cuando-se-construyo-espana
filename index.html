@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@400;700&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Special+Elite&display=swap" />
-<link rel="stylesheet" href="./css/styles.css?v=25" />
+<link rel="stylesheet" href="./css/styles.css?v=28" />
 </head>
 <body>
 
@@ -25,13 +25,14 @@
         <a href="#que-se-ve"><span class="tab-n">Doc. 1 · </span><span data-i18n="nav.doc1">Memoria</span></a>
         <a href="#mapa"><span class="tab-n">Doc. 2 · </span><span data-i18n="nav.doc2">Plano</span></a>
         <a href="#estadisticas"><span class="tab-n">Doc. 3 · </span><span data-i18n="nav.doc3">Estadística</span></a>
+        <a href="#datos"><span class="tab-n">Doc. 4 · </span><span data-i18n="nav.doc4">Datos</span></a>
       </nav>
     </div>
   </header>
 
   <main>
     <!-- 1. Explicación ------------------------------------------------- -->
-    <section class="intro" id="que-se-ve" data-doc="Doc. 1 / 3">
+    <section class="intro" id="que-se-ve" data-doc="Doc. 1 / 4">
       <span class="stamp" aria-hidden="true" data-i18n="stamp">Archivo</span>
       <span class="tag" data-i18n="tag">Registrado · Datos del Catastro</span>
       <h1 data-i18n="meta.title">¿Cuándo se construyó España?</h1>
@@ -45,7 +46,7 @@
         <div><dt data-i18n="car.file">Expediente nº (= edificios)</dt><dd class="expte-n">13.015.410</dd></div>
         <div><dt data-i18n="car.subject">Asunto</dt><dd data-i18n="car.subjectVal">Año de construcción</dd></div>
         <div><dt data-i18n="car.scope">Ámbito</dt><dd data-i18n="car.scopeVal">Toda España</dd></div>
-        <div><dt data-i18n="car.contents">Contenido</dt><dd data-i18n="car.contentsVal">Memoria, plano y estadística</dd></div>
+        <div><dt data-i18n="car.contents">Contenido</dt><dd data-i18n="car.contentsVal">Memoria, plano, estadística y datos</dd></div>
         <div class="caratula-wide"><dt data-i18n="car.updated">Última actualización de los datos</dt><dd class="fechas">
           <span><b>Catastro (DG)</b> <time datetime="2026-08-21">21-08-2026</time></span>
           <span><b>Bizkaia</b> <time datetime="2026-12-01">01-12-2026</time></span>
@@ -103,7 +104,7 @@
     </section>
 
     <!-- 2. Mapa --------------------------------------------------------- -->
-    <section class="map-section" id="mapa" data-doc="Doc. 2 / 3">
+    <section class="map-section" id="mapa" data-doc="Doc. 2 / 4">
       <div class="section-head">
         <h2><span class="folio" data-i18n="map.folio">Documento 2</span><span data-i18n="map.title">Plano</span></h2>
         <form class="search" id="search-form" autocomplete="off">
@@ -136,7 +137,7 @@
       </div>
     </section>
     <!-- 3. Estadísticas ------------------------------------------------ -->
-    <section class="stats" id="estadisticas" data-doc="Doc. 3 / 3">
+    <section class="stats" id="estadisticas" data-doc="Doc. 3 / 4">
       <div class="section-head">
         <h2><span class="folio" data-i18n="stats.folio">Documento 3</span><span data-i18n="stats.title">Estadística</span></h2>
         <label class="scope">
@@ -221,10 +222,53 @@
       </div>
     </section>
 
+    <!-- 4. Datos ------------------------------------------------------- -->
+    <section class="datos" id="datos" data-doc="Doc. 4 / 4">
+      <div class="section-head">
+        <h2><span class="folio" data-i18n="data.folio">Documento 4</span><span data-i18n="data.title">Datos</span></h2>
+      </div>
+      <p class="data-intro" data-i18n-html="data.intro"></p>
+
+      <div class="data-grid">
+        <div class="card data-card">
+          <h3 data-i18n="data.stats.h">Estadísticas</h3>
+          <p data-i18n="data.stats.p"></p>
+          <table class="dl-table">
+            <tr><th data-i18n="data.stats.munis">Municipios</th><td><a class="dl-btn" href="./datos/municipios.csv" download>CSV</a> <a class="dl-btn" href="./datos/municipios.json" download>JSON</a></td></tr>
+            <tr><th data-i18n="data.stats.provs">Provincias</th><td><a class="dl-btn" href="./datos/provincias.csv" download>CSV</a> <a class="dl-btn" href="./datos/provincias.json" download>JSON</a></td></tr>
+            <tr><th data-i18n="data.stats.ccaa">Comunidades</th><td><a class="dl-btn" href="./datos/comunidades.csv" download>CSV</a> <a class="dl-btn" href="./datos/comunidades.json" download>JSON</a></td></tr>
+          </table>
+        </div>
+        <div class="card data-card">
+          <h3 data-i18n="data.bld.h">Edificio a edificio</h3>
+          <p data-i18n="data.bld.p"></p>
+          <label class="dl-pick"><span data-i18n="data.bld.label">Municipio</span>
+            <input type="text" id="dl-muni" list="dl-munis" autocomplete="off" data-i18n-attr="placeholder:data.bld.placeholder" /></label>
+          <datalist id="dl-munis"></datalist>
+          <div class="dl-actions">
+            <button type="button" class="dl-btn" data-dl-format="csv">CSV</button>
+            <button type="button" class="dl-btn" data-dl-format="geojson">GeoJSON</button>
+          </div>
+          <p class="dl-status" id="dl-status" role="status" aria-live="polite"></p>
+        </div>
+        <div class="card data-card">
+          <h3 data-i18n="data.map.h">Mapa de municipios</h3>
+          <p data-i18n="data.map.p"></p>
+          <div class="dl-actions"><a class="dl-btn" href="./espana_overview.geojson" download="municipios_espana.geojson">GeoJSON · 4,4 MB</a></div>
+        </div>
+      </div>
+
+      <details class="notes">
+        <summary data-i18n="data.fields.summary">Qué contiene cada columna</summary>
+        <ul data-i18n-html="data.fields"></ul>
+      </details>
+      <p class="data-lic" data-i18n-html="data.lic"></p>
+    </section>
+
   </main>
 
   <footer class="foot" id="fuentes">
-    <span class="foot-close" data-i18n="foot.close">Fin del expediente · consta de 3 documentos</span>
+    <span class="foot-close" data-i18n="foot.close">Fin del expediente · consta de 4 documentos</span>
     <h2 class="foot-title" data-i18n="foot.title">Fuentes y licencias</h2>
     <dl class="creditos">
       <dt data-i18n="foot.buildings">Edificios</dt>
@@ -250,8 +294,9 @@
   </footer>
 
 
-<script src="./js/i18n.js?v=4"></script>
+<script src="./js/i18n.js?v=5"></script>
 <script src="./js/app.js?v=23"></script>
 <script src="./js/stats.js?v=10"></script>
+<script src="./js/datos.js?v=1"></script>
 </body>
 </html>

@@ -87,12 +87,13 @@ h1, h2, h3 { line-height: 1.2; font-family: var(--f-type); font-weight: 400; }
 .topbar nav a {
   display: block; color: var(--text-primary); text-decoration: none;
   font-family: var(--f-form); font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em;
-  padding: 7px 16px 6px; border-radius: 7px 7px 0 0;
+  padding: 7px 16px 6px; border-radius: 7px 7px 0 0; white-space: nowrap;
   background: #f1e4bf; box-shadow: inset 0 1px 0 rgba(255,255,255,0.6), 0 -1px 3px rgba(0,0,0,0.25);
   transition: padding 0.15s;
 }
 .topbar nav a:nth-child(2) { background: #f0cbb8; }
 .topbar nav a:nth-child(3) { background: #cbdbe6; }
+.topbar nav a:nth-child(4) { background: #d5dfbf; }
 .topbar nav a:hover, .topbar nav a:focus-visible { padding-top: 11px; outline: none; }
 
 /* ---------- Cada sección es un documento grapado ---------- */
@@ -438,9 +439,43 @@ figure.card { margin: 0; }
 }
 
 
+/* ---------- 4. Datos ---------- */
+.data-intro { font-size: 15px; max-width: 780px; margin: 0 0 20px; }
+.data-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.data-card { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.data-card h3 { padding-bottom: 8px; border-bottom: 1px solid var(--red); }
+.data-card p { margin: 0; font-size: 13.5px; }
+.dl-table { border-collapse: collapse; font-size: 14px; }
+.dl-table th { text-align: left; font-weight: 400; padding: 5px 14px 5px 0; }
+.dl-table td { padding: 5px 0; white-space: nowrap; }
+.dl-btn {
+  display: inline-block; font-family: var(--f-form); font-size: 12px; font-weight: 700; letter-spacing: 0.07em;
+  text-transform: uppercase; color: var(--text-primary); text-decoration: none; cursor: pointer;
+  background: #fffdf6; border: 1.5px solid var(--text-primary); padding: 4px 10px; margin-right: 4px;
+  box-shadow: 2px 2px 0 var(--text-primary);
+}
+.dl-btn:hover, .dl-btn:focus-visible { background: var(--accent); color: #fff; outline: none; }
+.dl-btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--text-primary); }
+.dl-btn:disabled { opacity: 0.5; cursor: progress; }
+.dl-pick {
+  display: flex; flex-direction: column; gap: 4px; font-family: var(--f-form); font-size: 11.5px;
+  text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-secondary);
+}
+.dl-pick input {
+  font-family: var(--f-body); font-size: 14px; text-transform: none; letter-spacing: 0; color: var(--text-primary);
+  padding: 6px 8px; border: 1px solid var(--text-primary); border-radius: 0; background: #fffdf6; min-width: 0;
+}
+.dl-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.dl-status { min-height: 1.4em; font-size: 13px !important; color: var(--text-secondary); }
+.dl-status.is-error { color: var(--red); }
+.data-lic { font-size: 13px; margin: 16px 0 0; color: #35302a; }
+.data-lic a { color: var(--accent-dark); }
+
 /* ---------- Pantallas estrechas ---------- */
+/* Con cuatro pestañas, «Doc. N ·» sólo cabe en pantallas anchas */
+@media (max-width: 1020px) { .tab-n { display: none; } .topbar nav a { padding-left: 12px; padding-right: 12px; } }
 @media (max-width: 980px) {
-  .explain, .rankings, .charts { grid-template-columns: 1fr; }
+  .explain, .rankings, .charts, .data-grid { grid-template-columns: 1fr; }
   .explain-card { transform: none !important; }
   .kpis, .kpis.kpis-6 { grid-template-columns: repeat(2, 1fr); }
   .kpi { border-top: 1px solid var(--text-primary); }
@@ -454,10 +489,11 @@ figure.card { margin: 0; }
 @media (max-width: 600px) {
   main section { padding: 32px 18px 24px; margin: 16px 8px; }
   .intro h1 { font-size: 28px; }
-  .topbar-in { padding: 9px 8px 0; gap: 8px; }
-  .topbar nav { gap: 3px; }
-  .topbar nav a { padding: 5px 8px; font-size: 11.5px; letter-spacing: 0.04em; }
-  .tab-n { display: none; }
+  .topbar-in { padding: 9px 6px 0; gap: 6px; }
+  .lang-switch button { padding: 3px 6px; font-size: 11px; }
+  /* las pestañas nunca ensanchan la página: en pantallas muy estrechas se desplazan */
+  .topbar nav { gap: 3px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  .topbar nav a { padding: 5px 6px; font-size: 11px; letter-spacing: 0.02em; white-space: nowrap; }
   .brand { display: none; }
   .legend { display: none; }
   .dot-row { grid-template-columns: 110px 1fr 40px; }
