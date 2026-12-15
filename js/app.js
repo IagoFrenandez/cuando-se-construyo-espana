@@ -93,6 +93,40 @@ const map = L.map("map", {
   maxZoom: 19,
 }).setView([39.8, -3.7], 6);
 
+// Las fichas (popups) se ajustan, cada vez que se abren, a la parte del
+// mapa que se ve de verdad: sin la que tapa la barra superior fija ni la
+// que queda fuera de la pantalla. Así la X de cerrar siempre está a la
+// vista, sea cual sea el tamaño de la pantalla; si el contenido no cabe,
+// se desplaza dentro de la ficha.
+const topbarEl = document.querySelector(".topbar");
+function visibleMapArea() {
+  const box = map.getContainer().getBoundingClientRect();
+  const headerBottom = topbarEl ? topbarEl.getBoundingClientRect().bottom : 0;
+  const hiddenTop = Math.max(0, Math.min(box.height, headerBottom - box.top));
+  const hiddenBottom = Math.max(0, Math.min(box.height, box.bottom - window.innerHeight));
+  return { box, headerBottom, hiddenTop, hiddenBottom, height: box.height - hiddenTop - hiddenBottom };
+}
+function fitPopup(popup) {
+  let v = visibleMapArea();
+  // Si apenas se ve el mapa, se desplaza la página para que se vea entero
+  // (o todo lo que quepa) bajo la barra superior.
+  if (v.height < 260) {
+    window.scrollBy(0, v.box.top - v.headerBottom - 4);
+    v = visibleMapArea();
+  }
+  const o = popup.options;
+  o.maxWidth = Math.max(160, Math.min(300, v.box.width - 60));
+  o.maxHeight = Math.max(140, v.height - 70); // 70: punta de la ficha y márgenes
+  o.autoPanPaddingTopLeft = L.point(10, v.hiddenTop + 10);
+  o.autoPanPaddingBottomRight = L.point(10, v.hiddenBottom + 10);
+  popup.update(); // recoloca la ficha y mueve el mapa con los nuevos límites
+}
+map.on("popupopen", (e) => {
+  map.getContainer().classList.add("popup-open"); // en el móvil oculta el zoom (CSS)
+  fitPopup(e.popup);
+});
+map.on("popupclose", () => map.getContainer().classList.remove("popup-open"));
+
 // ---------------------------------------------------------------------
 // Mapa de calles de fondo, cargado en directo del servidor de Esri
 // (World Street Map): pide las tiles del zoom y la zona que se ven en

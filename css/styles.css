@@ -416,6 +416,13 @@ figure.card { margin: 0; }
 .leaflet-popup-content .muted { color: var(--text-secondary); }
 .leaflet-popup-content table { border-collapse: collapse; margin-top: 4px; }
 .leaflet-popup-content table td { padding: 1px 6px 1px 0; font-size: 12px; border-bottom: 1px dotted rgba(60,45,20,0.25); }
+/* En el móvil, X de cerrar del tamaño de un dedo */
+@media (max-width: 600px) {
+  .leaflet-container a.leaflet-popup-close-button { width: 40px; height: 40px; font: 28px/38px Tahoma, Verdana, sans-serif; }
+  .leaflet-popup-content { margin-right: 40px; }
+  /* los botones de zoom quedarían encima de la ficha: se ocultan mientras está abierta */
+  .popup-open .leaflet-control-zoom { visibility: hidden; }
+}
 .use-icon { filter: drop-shadow(0 1px 1.5px rgba(0,0,0,0.45)); cursor: pointer; }
 .popup-icon { width: 14px; height: 14px; vertical-align: -2px; }
 
