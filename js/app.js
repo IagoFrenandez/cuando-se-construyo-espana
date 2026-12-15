@@ -115,10 +115,17 @@ function fitPopup(popup) {
     v = visibleMapArea();
   }
   const o = popup.options;
-  o.maxWidth = Math.max(160, Math.min(300, v.box.width - 60));
+  // maxWidth es el ancho del texto: a la ficha entera se le suman sus
+  // márgenes interiores (más a la derecha, por la X), y luego queda el
+  // mismo hueco SIDE a cada lado del mapa.
+  const SIDE = 12;
+  const content = popup.getElement() && popup.getElement().querySelector(".leaflet-popup-content");
+  const cs = content ? getComputedStyle(content) : null;
+  const inner = cs ? parseFloat(cs.marginLeft) + parseFloat(cs.marginRight) + 2 : 50;
+  o.maxWidth = Math.max(140, Math.min(300, v.box.width - inner - 2 * SIDE));
   o.maxHeight = Math.max(140, v.height - 70); // 70: punta de la ficha y márgenes
-  o.autoPanPaddingTopLeft = L.point(10, v.hiddenTop + 10);
-  o.autoPanPaddingBottomRight = L.point(10, v.hiddenBottom + 10);
+  o.autoPanPaddingTopLeft = L.point(SIDE, v.hiddenTop + 10);
+  o.autoPanPaddingBottomRight = L.point(SIDE, v.hiddenBottom + 10);
   popup.update(); // recoloca la ficha y mueve el mapa con los nuevos límites
 }
 map.on("popupopen", (e) => {
@@ -126,6 +133,13 @@ map.on("popupopen", (e) => {
   fitPopup(e.popup);
 });
 map.on("popupclose", () => map.getContainer().classList.remove("popup-open"));
+
+// Créditos del mapa: en el móvil se muestran en una línea (CSS) y se
+// despliegan enteros al tocarlos (los enlaces siguen funcionando).
+const attributionEl = map.attributionControl.getContainer();
+attributionEl.addEventListener("click", (e) => {
+  if (!e.target.closest("a")) attributionEl.classList.toggle("is-open");
+});
 
 // ---------------------------------------------------------------------
 // Mapa de calles de fondo, cargado en directo del servidor de Esri

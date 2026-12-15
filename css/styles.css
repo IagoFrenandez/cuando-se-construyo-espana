@@ -422,6 +422,13 @@ figure.card { margin: 0; }
   .leaflet-popup-content { margin-right: 40px; }
   /* los botones de zoom quedarían encima de la ficha: se ocultan mientras está abierta */
   .popup-open .leaflet-control-zoom { visibility: hidden; }
+  /* créditos del mapa en una línea; al tocarlos se despliegan enteros */
+  .leaflet-bottom.leaflet-right { left: 0; }
+  .leaflet-control-container .leaflet-control-attribution {
+    max-width: 100%; box-sizing: border-box; cursor: pointer;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .leaflet-control-container .leaflet-control-attribution.is-open { white-space: normal; }
 }
 .use-icon { filter: drop-shadow(0 1px 1.5px rgba(0,0,0,0.45)); cursor: pointer; }
 .popup-icon { width: 14px; height: 14px; vertical-align: -2px; }
