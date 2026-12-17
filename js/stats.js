@@ -1,11 +1,11 @@
 // ---------------------------------------------------------------------
-// Apartado "Estadísticas". Todo se calcula en el navegador a partir de
-// edificios/index.json (el mismo índice que usa el mapa): por cada
+// Apartado "Estadísticas". Todo se calcula en el navegador a partir del
+// índice de municipios que usa el mapa (web/municipios.json): por cada
 // municipio, nº de edificios, recuento por décadas y año medio. Y de
-// edificios/usos.json (scripts/build_usos.py): edificios por uso, con su
-// año medio y su reparto por décadas, y nº de viviendas.
-// Se carga después de app.js y reutiliza su loadIndex, verEnMapa(),
-// USE_LABELS y USE_ICONS.
+// web/usos.json (scripts/build_web.py): edificios por uso, con su año
+// medio y su reparto por décadas, y nº de viviendas.
+// Se carga después de app.js y reutiliza su loadIndex, loadUsos(),
+// verEnMapa(), USE_LABELS y USE_ICONS.
 // ---------------------------------------------------------------------
 (function () {
   // Provincia (2 primeras cifras del código INE) -> [nombre, comunidad]
@@ -112,8 +112,30 @@
 
   const scopeSel = document.getElementById("stats-scope");
 
+  // Nº de expediente = total de edificios, en cuanto llega el índice
+  // (se recalcula si cambian los datos).
+  loadIndex.then((index) => {
+    const total = Object.values(index).reduce((s, d) => s + (d.n || 0), 0);
+    if (!total) return;
+    const showTotal = () => document.querySelectorAll(".expte-n").forEach((el) => { el.textContent = nf(total); });
+    showTotal();
+    document.addEventListener("langchange", showTotal);
+  });
+
+  // El resto del apartado, y web/usos.json (el fichero más pesado), se
+  // preparan al acercarse a él, no al abrir la página.
+  function whenNear(el) {
+    return new Promise((resolve) => {
+      if (!("IntersectionObserver" in window)) { resolve(); return; }
+      const io = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) { io.disconnect(); resolve(); }
+      }, { rootMargin: "1200px 0px" });
+      io.observe(el);
+    });
+  }
+
   // loadUsos viene de app.js; sin usos.json se oculta ese bloque.
-  Promise.all([loadIndex, loadUsos]).then(([index, usos]) => {
+  whenNear(document.getElementById("estadisticas")).then(() => Promise.all([loadIndex, loadUsos()])).then(([index, usos]) => {
     HAS_USOS = !!usos;
     document.getElementById("uses-block").hidden = !HAS_USOS;
     ALL = Object.entries(index).map(([ine, d]) => {
@@ -126,10 +148,6 @@
       document.getElementById("stats-body").innerHTML = `<p class="muted">${t("stats.noIndex")}</p>`;
       return;
     }
-    // Nº de expediente = total de edificios (se recalcula si cambian los datos)
-    const totalEdificios = ALL.reduce((s, m) => s + m.n, 0);
-    const showTotal = () => document.querySelectorAll(".expte-n").forEach((el) => { el.textContent = nf(totalEdificios); });
-    showTotal();
     for (const m of ALL) {
       if (!BY_CCAA.has(m.ccaa)) BY_CCAA.set(m.ccaa, []);
       BY_CCAA.get(m.ccaa).push(m);
@@ -144,7 +162,7 @@
     scopeSel.addEventListener("change", () => setScope(scopeSel.value));
     setScope("");
     // Cambio de idioma: volver a pintar todo el apartado.
-    document.addEventListener("langchange", () => { hideTip(); showTotal(); fillScope(); setScope(scope); });
+    document.addEventListener("langchange", () => { hideTip(); fillScope(); setScope(scope); });
   });
 
   function setScope(s) {

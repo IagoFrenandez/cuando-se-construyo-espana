@@ -22,9 +22,10 @@ funciona tal cual en GitHub Pages.
 | `js/i18n.js` | Textos en los tres idiomas |
 | `css/styles.css` | Estilos |
 | `img/iconos/` | Iconos de tipo de edificio |
-| `espana_overview.geojson` | Un polígono por municipio con su año medio (vista general) |
-| `edificios/index.json` | Lista de municipios y sus estadísticas |
-| `edificios/usos.json` | Edificios por uso y década, por municipio |
+| `web/municipios.json` | Lo que carga el mapa: polígono y estadística de cada municipio, en formato compacto |
+| `web/usos.json` | Edificios por uso y década (se carga al llegar a Estadística) |
+| `espana_overview.geojson` | Polígono de cada municipio con su estadística, en GeoJSON (para descargar) |
+| `edificios/index.json`, `edificios/usos.json` | Ficheros de trabajo de los scripts (la web no los carga) |
 | `edificios/<INE>.json.gz` | Edificios de cada municipio (formato compacto, ver `scripts/compactar_edificios.py`) |
 | `scripts/` | Scripts en Python que generan los datos |
 
@@ -105,6 +106,7 @@ python scripts/build_overview.py           # vista general por municipio
 python scripts/completar_estadisticas.py   # siempre después de build_overview.py
 python scripts/build_usos.py
 python scripts/build_datos.py              # tablas de datos/ (cambiar en él las fechas)
+python scripts/build_web.py                # ficheros compactos que carga la web (web/)
 ```
 
 Los `.geojson` intermedios y las cachés de descarga no se suben (`.gitignore`).

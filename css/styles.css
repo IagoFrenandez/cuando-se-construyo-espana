@@ -416,12 +416,31 @@ figure.card { margin: 0; }
 .leaflet-popup-content .muted { color: var(--text-secondary); }
 .leaflet-popup-content table { border-collapse: collapse; margin-top: 4px; }
 .leaflet-popup-content table td { padding: 1px 6px 1px 0; font-size: 12px; border-bottom: 1px dotted rgba(60,45,20,0.25); }
+/* Control de capas del mapa: Calles / Satélite y casilla de parcelas */
+.leaflet-control.layers-box {
+  background: #fffdf6; border: 1.5px solid var(--text-primary); box-shadow: 2px 2px 0 var(--text-primary);
+  padding: 6px 8px; font-family: var(--f-form); font-size: 12px; color: var(--text-primary); max-width: 190px;
+}
+.layers-base { display: flex; border: 1px solid var(--text-primary); }
+.layers-base button {
+  flex: 1; font: inherit; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; cursor: pointer;
+  padding: 3px 8px; border: 0; background: transparent; color: var(--text-primary);
+}
+.layers-base button + button { border-left: 1px solid var(--text-primary); }
+.layers-base button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.layers-base button:focus-visible { outline: 2px solid var(--accent-dark); outline-offset: 1px; }
+.layers-parcels { display: flex; align-items: center; gap: 6px; margin-top: 6px; cursor: pointer; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; }
+.layers-parcels input { accent-color: var(--accent); margin: 0; }
+.layers-hint { margin-top: 4px; font-family: var(--f-body); font-size: 11.5px; line-height: 1.3; color: var(--text-secondary); }
+/* lindes de parcelas: oscuras sobre el callejero, claras sobre la ortofoto */
+.parcels-img { opacity: 0.75; }
+.is-satellite .parcels-img { filter: invert(1) sepia(1) saturate(4) hue-rotate(5deg) brightness(1.15); opacity: 0.9; }
 /* En el móvil, X de cerrar del tamaño de un dedo */
 @media (max-width: 600px) {
   .leaflet-container a.leaflet-popup-close-button { width: 40px; height: 40px; font: 28px/38px Tahoma, Verdana, sans-serif; }
   .leaflet-popup-content { margin-right: 40px; }
   /* los botones de zoom quedarían encima de la ficha: se ocultan mientras está abierta */
-  .popup-open .leaflet-control-zoom { visibility: hidden; }
+  .popup-open .leaflet-control-zoom, .popup-open .layers-box { visibility: hidden; }
   /* créditos del mapa en una línea; al tocarlos se despliegan enteros */
   .leaflet-bottom.leaflet-right { left: 0; }
   .leaflet-control-container .leaflet-control-attribution {

@@ -8,12 +8,15 @@
 <meta property="og:title" content="¿Cuándo se construyó España?" />
 <meta property="og:description" content="Los 13 millones de edificios del Catastro, coloreados por año de construcción." />
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css" />
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<!-- El fichero más pesado (municipios del mapa) se empieza a descargar ya. -->
+<link rel="preload" href="./web/municipios.json" as="fetch" crossorigin />
+<!-- defer: los scripts no bloquean el pintado de la página y se ejecutan en orden. -->
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <!-- ?v=N: subir el número al cambiar CSS/JS para que el navegador no use una copia vieja -->
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@400;700&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Special+Elite&display=swap" />
-<link rel="stylesheet" href="./css/styles.css?v=30" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@400;700&family=Courier+Prime:wght@400;700&family=Special+Elite&display=swap" />
+<link rel="stylesheet" href="./css/styles.css?v=31" />
 </head>
 <body>
 
@@ -271,7 +274,7 @@
     <span class="foot-close" data-i18n="foot.close">Fin del expediente · consta de 4 documentos</span>
     <h2 class="foot-title" data-i18n="foot.title">Fuentes y licencias</h2>
     <dl class="creditos">
-      <dt data-i18n="foot.buildings">Edificios</dt>
+      <dt data-i18n="foot.buildings">Edificios y parcelas</dt>
       <dd>© Dirección General del Catastro (<a href="https://creativecommons.org/licenses/by/4.0/deed.es">CC BY 4.0</a>) ·
         ©Bizkaiko Foru Aldundia ·
         © Gipuzkoako Foru Aldundia (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es">CC BY-SA 4.0</a>) ·
@@ -279,6 +282,8 @@
         Información geográfica propiedad del Gobierno de Navarra (<a href="https://creativecommons.org/licenses/by/4.0/deed.es">CC BY 4.0</a>)</dd>
       <dt data-i18n="foot.bounds">Límites municipales</dt>
       <dd>© Instituto Geográfico Nacional, ign.es (<a href="https://creativecommons.org/licenses/by/4.0/deed.es">CC BY 4.0</a>)</dd>
+      <dt data-i18n="foot.ortho">Ortofoto (vista satélite)</dt>
+      <dd>PNOA cedido por © Instituto Geográfico Nacional de España, ign.es (<a href="https://creativecommons.org/licenses/by/4.0/deed.es">CC BY 4.0</a>)</dd>
       <dt data-i18n="foot.streets">Mapa de calles</dt>
       <dd>Powered by <a href="https://www.esri.com">Esri</a>. Sources: Esri, HERE, Garmin, USGS, Intermap,
         INCREMENT P, NRCan, Esri Japan, METI, Esri China (Hong Kong), Esri Korea, Esri (Thailand), NGCC,
@@ -294,9 +299,9 @@
   </footer>
 
 
-<script src="./js/i18n.js?v=5"></script>
-<script src="./js/app.js?v=25"></script>
-<script src="./js/stats.js?v=10"></script>
-<script src="./js/datos.js?v=1"></script>
+<script defer src="./js/i18n.js?v=7"></script>
+<script defer src="./js/app.js?v=29"></script>
+<script defer src="./js/stats.js?v=11"></script>
+<script defer src="./js/datos.js?v=1"></script>
 </body>
 </html>

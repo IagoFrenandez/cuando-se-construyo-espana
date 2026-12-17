@@ -147,7 +147,7 @@ attributionEl.addEventListener("click", (e) => {
 // cada momento, así que es nítido en cualquier municipio y a cualquier
 // zoom. Necesita conexión a internet (como Leaflet, que viene de una CDN).
 // ---------------------------------------------------------------------
-L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+const streetsLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
   minZoom: 5,
   maxZoom: 19,
   maxNativeZoom: 19,
@@ -155,6 +155,180 @@ L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_M
   // Atribución mínima en el propio mapa (la completa, con licencias, está en el pie de la página).
   attribution: 'Powered by <a href="https://www.esri.com">Esri</a> | Esri, HERE, Garmin, USGS, Intermap, INCREMENT P, NRCan, Esri Japan, METI, Esri China (Hong Kong), Esri Korea, Esri (Thailand), NGCC, © OpenStreetMap contributors, and the GIS User Community',
 }).addTo(map);
+
+// Vista satélite: ortofoto PNOA del IGN (máxima actualidad), WMTS en la
+// misma rejilla de teselas que usa Leaflet. Sólo cubre España.
+const satelliteLayer = L.tileLayer(
+  "https://www.ign.es/wmts/pnoa-ma?request=GetTile&service=WMTS&VERSION=1.0.0&Layer=OI.OrthoimageCoverage" +
+  "&Style=default&Format=image/jpeg&TileMatrixSet=GoogleMapsCompatible&TileMatrix={z}&TileRow={y}&TileCol={x}", {
+    minZoom: 5,
+    maxZoom: 19,
+    maxNativeZoom: 19,
+    attribution: 'Ortofoto PNOA © <a href="https://www.ign.es">IGN</a> (CC BY 4.0)',
+  });
+
+// ---------------------------------------------------------------------
+// Parcelas (lindes de fincas y terrenos): mapas oficiales (WMS INSPIRE) de
+// cada catastro. Se pide UNA imagen por catastro para toda la vista, no
+// teselas: el servicio de la DG del Catastro pone su marca de agua en cada
+// imagen y con teselas saldría repetida por todo el mapa. Los forales sólo
+// se piden si la vista toca su territorio (cajas aproximadas); de ellos se
+// piden sólo las lindes, sin números de parcela.
+// ---------------------------------------------------------------------
+const PARCELS_MIN_ZOOM = 15;
+const PARCEL_SERVICES = [
+  { id: "dg", url: "https://ovc.catastro.meh.es/cartografia/INSPIRE/spadgcwms.aspx",
+    layers: "CP.CadastralParcel", styles: "", box: null },
+  { id: "navarra", url: "https://inspire.navarra.es/services/CP/wms",
+    layers: "CP:CadastralParcel", styles: "CP.CadastralParcel.BoundariesOnly", box: [-2.51, 41.90, -0.72, 43.32] },
+  { id: "bizkaia", url: "https://geo.bizkaia.eus/arcgisserverinspire/rest/services/Catastro/Annex1/MapServer/exts/InspireView/service",
+    layers: "CP.CadastralParcel", styles: "CP.CadastralParcel.BoundariesOnly", box: [-3.46, 42.98, -2.41, 43.46] },
+  { id: "gipuzkoa", url: "https://b5m.gipuzkoa.eus/inspire/wms/gipuzkoa_wms",
+    layers: "cp.CadastralParcel", styles: "CP.CadastralParcel.BoundariesOnly", box: [-2.61, 42.89, -1.72, 43.41] },
+  { id: "araba", url: "https://geo.araba.eus/WMS_INSPIRE_CP",
+    layers: "CP.CadastralParcel", styles: "CP.CadastralParcel.BoundariesOnly", box: [-3.30, 42.47, -2.23, 43.22] },
+];
+map.createPane("parcels"); // encima de edificios y municipios; no captura clics
+map.getPane("parcels").style.zIndex = 450;
+map.getPane("parcels").style.pointerEvents = "none";
+
+let parcelsOn = false;
+const parcelImages = new Map(); // id -> L.ImageOverlay visible
+let parcelsRequest = 0;
+
+function wmsUrl(s, bounds, w, h) {
+  const crs = map.options.crs;
+  const sw = crs.project(bounds.getSouthWest()), ne = crs.project(bounds.getNorthEast());
+  return `${s.url}?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=${encodeURIComponent(s.layers)}` +
+    `&STYLES=${encodeURIComponent(s.styles)}&SRS=EPSG:3857&BBOX=${sw.x},${sw.y},${ne.x},${ne.y}` +
+    `&WIDTH=${w}&HEIGHT=${h}&FORMAT=image/png&TRANSPARENT=true`;
+}
+
+// El servidor de la DG del Catastro tarda ~3,5 s en cada petición, sea
+// del tamaño que sea. Para que en el móvil no se haga eterno:
+//  - se pide a resolución normal (no al doble en pantallas de alta
+//    densidad: en ciudad pasa de ~8,6 s a ~3,8 s, y pesa menos de la mitad);
+//  - se pide un margen alrededor de lo que se ve (PARCELS_PAD por lado):
+//    al mover el mapa un poco no hace falta pedir nada;
+//  - una petición que se queda vieja se cancela (no se sigue descargando).
+const PARCELS_PAD = 0.25;
+const parcelPending = new Map(); // id -> L.ImageOverlay cargando
+let parcelsLoaded = null; // { bounds, zoom, ids } de lo que hay (o se está pidiendo)
+
+function dropOverlay(img) {
+  img.off("load error"); // antes de cancelar: quitar el src dispara "error"
+  const el = img.getElement();
+  if (el && el.hasAttribute("src")) el.removeAttribute("src"); // cancela la descarga
+  map.removeLayer(img);
+}
+
+function clearParcels() {
+  for (const img of parcelImages.values()) map.removeLayer(img);
+  for (const img of parcelPending.values()) dropOverlay(img);
+  parcelImages.clear();
+  parcelPending.clear();
+  parcelsLoaded = null;
+  updateLayersHint();
+}
+
+function updateParcels() {
+  if (!parcelsOn || map.getZoom() < PARCELS_MIN_ZOOM) { clearParcels(); return; }
+  const view = map.getBounds();
+  const zoom = map.getZoom();
+  const wanted = PARCEL_SERVICES.filter((s) => !s.box ||
+    view.intersects(L.latLngBounds([s.box[1], s.box[0]], [s.box[3], s.box[2]])));
+  const ids = wanted.map((s) => s.id).join();
+  // Lo que se ve sigue dentro de lo ya pedido: no hay nada que hacer.
+  if (parcelsLoaded && parcelsLoaded.zoom === zoom && parcelsLoaded.ids === ids &&
+      parcelsLoaded.bounds.contains(view)) { updateLayersHint(); return; }
+
+  const req = ++parcelsRequest;
+  const bounds = view.pad(PARCELS_PAD);
+  const size = map.getSize().multiplyBy(1 + 2 * PARCELS_PAD);
+  const f = Math.min(1, 2048 / Math.max(size.x, size.y)); // límite habitual de los WMS
+  const w = Math.round(size.x * f), h = Math.round(size.y * f);
+  parcelsLoaded = { bounds, zoom, ids };
+
+  for (const img of parcelPending.values()) dropOverlay(img);
+  parcelPending.clear();
+  for (const [id, img] of parcelImages) {
+    if (!wanted.some((s) => s.id === id)) { map.removeLayer(img); parcelImages.delete(id); }
+  }
+  for (const s of wanted) {
+    // La imagen nueva se pone encima y la vieja se quita cuando la nueva ha
+    // cargado: así no parpadea al mover el mapa.
+    const img = L.imageOverlay(wmsUrl(s, bounds, w, h), bounds, { pane: "parcels", className: "parcels-img", interactive: false });
+    parcelPending.set(s.id, img);
+    const done = (ok) => {
+      if (req !== parcelsRequest || parcelPending.get(s.id) !== img) { dropOverlay(img); return; }
+      parcelPending.delete(s.id);
+      if (ok) {
+        const old = parcelImages.get(s.id);
+        if (old) map.removeLayer(old);
+        parcelImages.set(s.id, img);
+      } else {
+        map.removeLayer(img);
+        if (parcelsLoaded) parcelsLoaded = null; // reintentar en el próximo movimiento
+      }
+      updateLayersHint();
+    };
+    img.once("load", () => done(true));
+    img.once("error", () => done(false));
+    img.addTo(map);
+  }
+  updateLayersHint();
+}
+map.on("moveend", updateParcels);
+
+// Control propio (con el estilo de la web y traducido): Calles / Satélite
+// y la casilla de parcelas.
+const LayersControl = L.Control.extend({
+  options: { position: "topleft" },
+  onAdd() {
+    const div = L.DomUtil.create("div", "leaflet-control layers-box");
+    div.setAttribute("role", "group");
+    div.innerHTML =
+      '<div class="layers-base">' +
+      '<button type="button" data-base="streets" aria-pressed="true"></button>' +
+      '<button type="button" data-base="satellite" aria-pressed="false"></button></div>' +
+      '<label class="layers-parcels"><input type="checkbox" id="parcels-toggle"> <span></span></label>' +
+      '<div class="layers-hint" hidden></div>';
+    L.DomEvent.disableClickPropagation(div);
+    L.DomEvent.disableScrollPropagation(div);
+    div.querySelectorAll("[data-base]").forEach((b) => b.addEventListener("click", () => setBase(b.dataset.base)));
+    div.querySelector("#parcels-toggle").addEventListener("change", (e) => {
+      parcelsOn = e.target.checked;
+      updateParcels();
+    });
+    return div;
+  },
+});
+const layersBox = new LayersControl().addTo(map).getContainer();
+
+function setBase(name) {
+  const sat = name === "satellite";
+  if (sat) { map.removeLayer(streetsLayer); satelliteLayer.addTo(map); }
+  else { map.removeLayer(satelliteLayer); streetsLayer.addTo(map); }
+  map.getContainer().classList.toggle("is-satellite", sat); // lindes en claro sobre la foto (CSS)
+  layersBox.querySelectorAll("[data-base]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.base === name)));
+}
+
+function updateLayersHint() {
+  const hint = layersBox.querySelector(".layers-hint");
+  const far = parcelsOn && map.getZoom() < PARCELS_MIN_ZOOM;
+  const loading = parcelsOn && !far && parcelPending.size > 0;
+  hint.hidden = !(far || loading);
+  hint.textContent = far ? t("layers.parcelsZoom") : loading ? t("layers.parcelsLoading") : "";
+}
+
+function renderLayersControl() {
+  layersBox.setAttribute("aria-label", t("layers.aria"));
+  layersBox.querySelector('[data-base="streets"]').textContent = t("layers.streets");
+  layersBox.querySelector('[data-base="satellite"]').textContent = t("layers.satellite");
+  layersBox.querySelector(".layers-parcels span").textContent = t("layers.parcels");
+  updateLayersHint();
+}
+renderLayersControl();
 
 // Parte de la atribución con texto propio (se cambia con el idioma).
 let dataAttribution = "";
@@ -206,6 +380,7 @@ renderLegend();
 document.addEventListener("langchange", () => {
   renderLegend();
   updateDataAttribution();
+  renderLayersControl();
   map.closePopup();
 });
 
@@ -297,21 +472,73 @@ let choroplethLayer = null;
 // cambiado ("304 sin cambios" = no se vuelven a descargar), para que una
 // actualización de los datos se vea sin esperar a que caduque su copia.
 const DATA_FETCH = { cache: "no-cache" };
-const loadIndex = fetch("./edificios/index.json", DATA_FETCH)
-  .then((r) => (r.ok ? r.json() : {}))
-  .catch(() => ({})); // sin índice: sólo se ve el agregado
 
-// Edificios por uso de cada municipio (scripts/build_usos.py), para el
-// apartado Estadísticas (stats.js).
-const loadUsos = fetch("./edificios/usos.json", DATA_FETCH)
-  .then((r) => (r.ok ? r.json() : null))
-  .catch(() => null);
+// web/municipios.json (scripts/build_web.py): polígono y estadística de
+// cada municipio en formato compacto. De aquí salen el GeoJSON del mapa
+// general y el índice de municipios con edificios (BUILDING_DATASETS).
+function decodeMunicipios(c) {
+  const S = c.scale;
+  let px = 0, py = 0;
+  const features = [], index = {};
+  for (const [ine, name, flags, n, a10, cnt, polys] of c.m) {
+    const coordinates = polys.map((rings) => rings.map((flat) => {
+      const ring = [];
+      for (let i = 0; i < flat.length; i += 2) {
+        px += flat[i];
+        py += flat[i + 1];
+        ring.push([px / S, py / S]);
+      }
+      if (ring.length) ring.push(ring[0]);
+      return ring;
+    }));
+    const counts = cnt ? Object.fromEntries(c.bands.map((k, i) => [k, cnt[i]])) : null;
+    const total = cnt ? cnt.reduce((s, x) => s + x, 0) : 0;
+    const avg_year = a10 ? a10 / 10 : null;
+    const properties = { ine, name, counts, total, n, avg_year };
+    if (flags & 1) properties.shared = true;  // sin catastro propio
+    if (flags & 2) properties.foreign = true; // fuera de España
+    if (coordinates.length) features.push({ type: "Feature", properties, geometry: { type: "MultiPolygon", coordinates } });
+    if (flags & 4) index[ine] = { name, file: `./edificios/${ine}.json.gz`, n, total, avg_year, counts };
+  }
+  return { geojson: { type: "FeatureCollection", features }, index };
+}
+// Sin DATA_FETCH: así coincide con el <link rel="preload"> de index.html,
+// que lo empieza a descargar antes que nada (GitHub Pages lo cachea 10 min).
+const loadMunicipios = fetch("./web/municipios.json")
+  .then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+  .then(decodeMunicipios);
+const loadIndex = loadMunicipios.then((d) => d.index).catch(() => ({})); // sin índice: sólo el agregado
 
+// Edificios por uso (web/usos.json), sólo para el apartado Estadística:
+// stats.js lo pide al acercarse a ese apartado, no al abrir la página.
+let usosPromise = null;
+function loadUsos() {
+  if (!usosPromise) {
+    usosPromise = fetch("./web/usos.json", DATA_FETCH)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((c) => {
+        if (!c) return null;
+        // -> { ine: { dw, u: { uso: [n, suma de años, con año, 8 décadas] } } }
+        const out = {};
+        for (const [ine, row] of Object.entries(c.m)) {
+          const u = {};
+          c.uses.forEach((k, i) => {
+            const a = row[i + 1];
+            if (!a) return;
+            const bands = a.slice(2);
+            const known = bands.reduce((s, x) => s + x, 0);
+            u[k] = [a[0], (a[1] / 10) * known, known, ...bands];
+          });
+          out[ine] = { dw: row[0], u };
+        }
+        return out;
+      })
+      .catch(() => null);
+  }
+  return usosPromise;
+}
 
-Promise.all([
-  fetch("./espana_overview.geojson", DATA_FETCH).then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }),
-  loadIndex,
-])
+Promise.all([loadMunicipios.then((d) => d.geojson), loadIndex])
   .then(([data, index]) => {
     BUILDING_DATASETS = index;
     muniFeatures = data.features.map((f) => ({ props: f.properties, geometry: f.geometry, bbox: geomBBox(f.geometry) }));
